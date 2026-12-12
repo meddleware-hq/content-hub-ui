@@ -20,15 +20,34 @@ describe('budget levels', () => {
 
 describe('unsent drafts', () => {
   const good = { title: 'T', body: 'B', targets: [1, 2], overrides: { '2': { body: 'short' } }, postId: 7, savedAt: '2026-10-29T12:00:00Z' }
+  // A clock one day after the draft was saved, so the draft is within its limit.
+  const soon = Date.parse('2026-10-30T12:00:00Z')
 
   // Round-trips through storage.
   it('round-trips through storage', () => {
     const store = new Map<string, string>()
     const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
     expect(saveDraft(good, storage)).toBe(true)
-    expect(loadDraft(storage)).toEqual(good)
+    expect(loadDraft(storage, soon)).toEqual(good)
     clearDraft(storage)
     expect(loadDraft(storage)).toBeNull()
+  })
+
+  // A draft older than 30 days is dropped on read and deleted; an unreadable or future time is dropped too.
+  it('expires after 30 days', () => {
+    const store = new Map<string, string>()
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
+    const saved = Date.parse(good.savedAt)
+    const day = 24 * 60 * 60 * 1000
+    saveDraft(good, storage)
+    expect(loadDraft(storage, saved + 30 * day)).toEqual(good)
+    expect(loadDraft(storage, saved + 30 * day + 1)).toBeNull()
+    expect(store.size, 'the expired draft is deleted').toBe(0)
+    for (const bad of ['not a date', '2099-01-01T00:00:00Z']) {
+      saveDraft({ ...good, savedAt: bad }, storage)
+      expect(loadDraft(storage, saved), bad).toBeNull()
+      expect(store.size, bad).toBe(0)
+    }
   })
 
   // Distrusts what it finds.
@@ -46,7 +65,7 @@ describe('unsent drafts', () => {
   // Never throws when storage is unavailable.
   it('never throws when storage is unavailable', () => {
     const broken = { getItem: () => { throw new Error('blocked') }, setItem: () => { throw new Error('full') }, removeItem: () => { throw new Error('blocked') } }
-    expect(loadDraft(broken)).toBeNull()
+    expect(loadDraft(broken, Date.parse(good.savedAt))).toBeNull()
     expect(saveDraft(good, broken)).toBe(false)
     expect(() => clearDraft(broken)).not.toThrow()
     expect(saveDraft(good, null)).toBe(false)

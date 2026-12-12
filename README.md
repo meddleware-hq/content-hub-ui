@@ -24,7 +24,7 @@ for embedding. Backend: [content-hub-service](https://github.com/meddleware-org/
 - **Not for search engines.** `robots.txt` disallows everything; the page carries `noindex`.
 - **A session that ends costs nothing.** Any request that finds the session over (a 401, a redirect to the sign-in
   page, or a sign-in page where JSON belongs) raises a banner with "Sign in again" (a 401 from a service that signs people in may name the same-site `/auth/` path where that starts); unsent composer drafts live in this
-  browser (validated on read, never trusted) and come back after the reload.
+  browser (validated on read, never trusted), come back after the reload, and are deleted 30 days after the last save or at sign-out.
 - **Previews are previews.** Counts, bands and costs use `@meddleware/content-hub-client`, which the service's golden
   vectors keep identical to the server's Rust code; queueing re-checks everything on the server, and the console shows
   what it refused and why.

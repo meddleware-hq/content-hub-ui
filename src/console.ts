@@ -6,6 +6,7 @@
 import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
 // The HTTP wrapper and its type.
 import { createHttp, type Http } from './api/http.js'
+import { clearDraft } from './lib/drafts.js'
 // The shapes this module handles.
 import type { Me, Page, PlatformDefinition, PlatformTarget } from './api/types.js'
 // The browser's time zone, a zone-name check, and storage that falls back safely when it is blocked.
@@ -164,6 +165,8 @@ export function createConsole(opts: ConsoleOptions = {}): ConsoleContext {
     // End the session at the console (the CSRF header and same-origin cookie), then open the provider's logout address the answer names.
     async signOut() {
       signOutError.value = null
+      // Signing out takes the unsent draft with it (FU-0273): the next person at this browser must not read it.
+      clearDraft()
       try {
         // The same-origin sign-out route of the service (not under the admin prefix).
         const res = await (opts.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a)))('/auth/logout', {

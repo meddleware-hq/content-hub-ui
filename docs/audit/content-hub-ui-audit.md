@@ -36,7 +36,7 @@ The five lenses added from RFC to CONF had their front-matter fields recorded in
 **Review date:** 2026-10-29; 0.0.2 re-verified 2026-10-30 against screenshots at phone, tablet and desktop widths (nested table-header rows, the phone filter layout and the table scroll cue fixed; deployed); 0.0.3 released 2026-10-30 (Dependency updates (minor and patch groups) and workflow action bumps); 0.0.4 released 2026-10-31 (Shared fields, tables and meters from ui, split views); frontend-wave delta review 2026-11-01 (real review of the 2026-10-19 → 2026-11-01 changes; see the delta section) · 2026-11-07 (mainnet-readiness sweep) · 2026-11-08 (brand mark) · 2026-11-12 (AppToolShell) · 2026-11-26 (Part B documentation pass) · 2026-12-10 (RFC, IOP, PRIV, DOCS and CONF lenses applied; 0.0.18)
 **Reviewer:** Internal review
 **Severity ceiling:** Medium — the admin console of an operator; it holds no credential (Access does) and the server authorises every action
-**Status:** RFC, IOP, PRIV, DOCS and CONF lenses applied 2026-12-10: F14 to F16 found and RESOLVED (unreleased), F17 ACCEPTED-RISK, F18 RESOLVED 2026-12-11 (FU-0211). 18 findings: 8 Positive (F1 to F6, F11, F12), 6 RESOLVED (F8, F10, F13 to F16), 1 worked around (F7), 1 ACCEPTED (F9), 1 ACCEPTED-RISK (F17), 1 DEFERRED (F18). Earlier: Part B documentation pass 2026-11-26 (F13 RESOLVED); C7 — all seven sections implemented against the admin API; 100 vitest tests; 16 Chromium tests (flows, phone width, axe in every theme and season); lint (stylelint, eslint + a11y, html-validate), type-check, build, CSP and dist checks green; the runtime image (built from this `dist`) passes `scripts/smoke.sh`. The client is published and the image builds from the registry (F8 RESOLVED; released and deployed as 0.0.5)
+**Status:** RFC, IOP, PRIV, DOCS and CONF lenses applied 2026-12-10: F14 to F16 found and RESOLVED (unreleased), F17 RESOLVED 2026-12-12, F18 RESOLVED 2026-12-11 (FU-0211). 18 findings: 8 Positive (F1 to F6, F11, F12), 7 RESOLVED (F8, F10, F13 to F17), 1 worked around (F7), 1 ACCEPTED (F9), 1 DEFERRED (F18). Earlier: Part B documentation pass 2026-11-26 (F13 RESOLVED); C7 — all seven sections implemented against the admin API; 100 vitest tests; 16 Chromium tests (flows, phone width, axe in every theme and season); lint (stylelint, eslint + a11y, html-validate), type-check, build, CSP and dist checks green; the runtime image (built from this `dist`) passes `scripts/smoke.sh`. The client is published and the image builds from the registry (F8 RESOLVED; released and deployed as 0.0.5)
 
 ---
 
@@ -192,11 +192,11 @@ Scope: the changes since the last substantive entry (2026-10-30, 0.0.2, which fi
 **Impact:** none. **Remediation / evidence:** the second copy of each is removed (comment lines only; type-check, lint, the tests and the build pass).
 
 ### F17 — An unsent draft has no age limit
-**Severity:** Info   **Disposition:** ACCEPTED-RISK
+**Severity:** Info   **Disposition:** RESOLVED 2026-12-12 (FU-0273; unreleased until 0.0.21)
 **Where:** `src/lib/drafts.ts` (`DRAFT_KEY`, `saveDraft`, `clearDraft`), `src/views/ComposerView.vue`.
 **Issue:** found by the PRIV lens (*Retention and deletion*: retention enforced by code). A draft is removed when the post is queued, discarded or emptied, and read defensively, but `savedAt` is never used to expire it: a draft the operator walks away from stays in `localStorage` until they come back. The storage ledger row B9 gives the key and the purpose but no lifetime.
 **Impact:** low. The text is the operator's own unsent post, on the operator's own browser profile (the same exposure as F9), and it is not personal data about a visitor.
-**Remediation / evidence:** accepted for now. If a maximum age is wanted, the change is small (drop a draft older than N days in `parseDraft`, with a test, and say N in B9); the choice of N is the maintainer's (OQ2).
+**Remediation / evidence:** the maintainer decided 30 days (OQ2, 2026-12-12). `loadDraft` drops and deletes a draft whose `savedAt` is older than 30 days, unreadable or in the future (`isFresh`, `DRAFT_MAX_AGE_MS` in `src/lib/drafts.ts`), and the console's sign-out button clears the draft before it signs out; `tests/lib.test.ts` ('expires after 30 days') and `tests/console.test.ts` (sign-out) prove both. The gateway's own sign-out link (`ADMIN_AUTH=access`) is a plain link and does not clear it; that path is retired (D176), and the 30-day limit still applies.
 
 ### F18 — The front matter said the documentation lint was on; it is not
 **Severity:** Info   **Disposition:** RESOLVED 2026-12-11 (FU-0211: `vueApp({ docs: true })` is set and the lint passes)
@@ -303,7 +303,7 @@ all hold (copied from the fleet workflows).
 | Data | Source | Where kept | Retention (enforced by) | Readers | Record row |
 | --- | --- | --- | --- | --- | --- |
 | The signed-in operator's address, shown as "Signed in as …" | the service's `/api/v1/me` | memory of the page only; never stored | the page's life | the operator | P6 (operator identities) |
-| An unsent composer draft (the operator's own post text and selected targets) | typed by the operator | `localStorage` key `content-hub:composer-draft:v1` | until queued, discarded or emptied (code: `clearDraft`); no age limit (F17) | whoever has the browser profile | STORAGE_LEDGER B9 |
+| An unsent composer draft (the operator's own post text and selected targets) | typed by the operator | `localStorage` key `content-hub:composer-draft:v1` | until queued, discarded or emptied (code: `clearDraft`), 30 days from the last save, or sign-out (F17) | whoever has the browser profile | STORAGE_LEDGER B9 |
 | The display time zone | chosen by the operator | `localStorage` key `content-hub:zone:v1`, written only when they choose one | until removed | the same | STORAGE_LEDGER B9 |
 | The colour mode | the shared package | `mw-color-mode`, written only after "Remember on this device" is ticked | until removed | the same | STORAGE_LEDGER B2 |
 
@@ -420,7 +420,7 @@ and phone width, 8 axe runs); stylelint, eslint + a11y, html-validate, type-chec
 | PRIV-M2 | yes (own origin only) | B.PRIV-2 |
 | PRIV-M3 | yes (the page logs nothing; the server logs method, path, status, time) | B.PRIV-3 |
 | PRIV-M4 | transport is the edge's; no token or secret in a URL, a log or storage; drafts are plain text (F9) | B.PRIV |
-| PRIV-M5 | the draft has no age limit (F17, accepted) | B.PRIV-1 |
+| PRIV-M5 | the draft expires after 30 days and on sign-out (F17, resolved) | B.PRIV-1 |
 | PRIV-M6, PRIV-M8 | yes | B.PRIV |
 | PRIV-M7 | yes (inventory equals STORAGE_LEDGER B2 and B9; P6 for the operator's identity) | B.PRIV-1 |
 | DOCS-M1 to DOCS-M5, DOCS-M7 | yes (F16 fixed; the language lint is not on, F18) | B.DOCS-1 |
@@ -439,7 +439,7 @@ and phone width, 8 axe runs); stylelint, eslint + a11y, html-validate, type-chec
 - **OQ1** Should a successful queue open Publishing automatically? Today it offers a button; the composer keeps its
   result visible.
 
-- **OQ2** (2026-12-10) Should an unsent draft expire (F17), and after how long? Recommendation (not a decision): 30 days, stated in STORAGE_LEDGER B9.
+- **OQ2** (2026-12-10) Should an unsent draft expire (F17), and after how long? **Decided 2026-12-12: 30 days**, and on sign-out; stated in STORAGE_LEDGER B9.
 
 ## Risks
 

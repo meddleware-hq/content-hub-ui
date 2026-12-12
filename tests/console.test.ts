@@ -58,7 +58,10 @@ describe('signing in and out through the platform\'s identity provider', () => {
     h = await mountConsole(api)
     // A button, not the gateway's link.
     expect(h.w.find('a[href^="/cdn-cgi/access/logout"]').exists()).toBe(false)
+    // An unsent draft sits in this browser; signing out takes it with it (FU-0273).
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ title: 'T', body: 'B', targets: [], overrides: {}, postId: null, savedAt: new Date().toISOString() }))
     await click(h.w, 'Sign out')
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull()
     const calls = h.api.callsTo('POST', '/auth/logout')
     expect(calls).toHaveLength(1)
     expect(calls[0]?.csrf).toBe(true)

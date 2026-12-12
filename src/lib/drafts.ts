@@ -67,11 +67,28 @@ export function parseDraft(raw: string | null): Draft | null {
   return { title, body, targets, overrides, postId, savedAt }
 }
 
-/** The saved draft, or null; never throws. */
-export function loadDraft(storage: Pick<Storage, 'getItem'> | null = safeStorage()): Draft | null {
+/** How long an unsent draft is kept: 30 days from when it was last saved (maintainer decision 2026-12-12, FU-0273). A draft the operator forgot is personal text on a possibly shared machine. */
+export const DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
+
+/** Whether a draft's `savedAt` is a real time no older than the limit; a time that cannot be read, or lies in the future, counts as expired (the value is untrusted). */
+export function isFresh(savedAt: string, now: number = Date.now()): boolean {
+  // The saved time as a number; NaN when the text is not a date.
+  const t = Date.parse(savedAt)
+  // A future time is as untrustworthy as an unreadable one: a tampered value must not keep a draft for ever.
+  return Number.isFinite(t) && t <= now + 60_000 && now - t <= DRAFT_MAX_AGE_MS
+}
+
+/** The saved draft, or null; never throws. A draft past its age limit is removed on this read, not returned. */
+export function loadDraft(storage: Pick<Storage, 'getItem'> & Partial<Pick<Storage, 'removeItem'>> | null = safeStorage(), now: number = Date.now()): Draft | null {
   try {
     // Read and validate; nothing here throws.
-    return parseDraft(storage?.getItem(DRAFT_KEY) ?? null)
+    const d = parseDraft(storage?.getItem(DRAFT_KEY) ?? null)
+    // Too old: delete it so it does not linger in the browser, and report none.
+    if (d && !isFresh(d.savedAt, now)) {
+      storage?.removeItem?.(DRAFT_KEY)
+      return null
+    }
+    return d
   } catch {
     return null
   }

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.0.21] - 2026-12-12
+
+### Changed
+- An unsent composer draft is kept for 30 days from its last save and is then dropped and deleted on the next read; a saved time that cannot be read or lies in the future counts as expired. Signing out through the console deletes the draft (FU-0273).
+
 ## [0.0.20] - 2026-12-11
 
 ### Changed
