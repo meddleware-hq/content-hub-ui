@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.0.22] - 2026-12-17
+
+### Changed
+- The runtime image moves to static-server 0.1.16 (Go 1.26.12): the 0.1.14 base carried five fixable HIGH stdlib advisories (CVE-2026-97044, -97047, -97048, -97049, -97053).
+
 ## [0.0.21] - 2026-12-12
 
 ### Changed
