@@ -2,7 +2,7 @@
 
 The content hub's admin console: dashboard, roadmap, tasks, composer, publishing instances and budgets. A Vue 3
 single-page app on `@meddleware/ui`, served by static-server on the admin host, and exported as `ContentHubView`
-for embedding. Backend: [content-hub-service](https://github.com/meddleware-org/content-hub-service).
+for embedding. Backend: [content-hub-service](https://github.com/meddleware-hq/content-hub-service).
 
 **Status:** all seven sections work against the admin API.
 

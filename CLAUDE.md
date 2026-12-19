@@ -1,7 +1,7 @@
 # CLAUDE.md — content-hub-ui
 
 The content hub's admin console. See [README.md](README.md) and the service's
-[ARCHITECTURE.md](https://github.com/meddleware-org/content-hub-service/blob/main/docs/ARCHITECTURE.md).
+[ARCHITECTURE.md](https://github.com/meddleware-hq/content-hub-service/blob/main/docs/ARCHITECTURE.md).
 
 ## Invariants
 
