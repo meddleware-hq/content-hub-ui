@@ -1,6 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [0.0.24] - 2026-12-20
+
+### Changed
+
+- Platform packages moved to their latest releases (`@meddleware/content-hub-client` 0.0.5, `@meddleware/design-tokens` 0.1.19, `@meddleware/ui` 0.1.52, `@meddleware/web-utils` 0.0.10, `@meddleware/frontend-config` 0.0.24).
+- The browser-test workflow is read from `meddleware-hq/web-foundation` (the foundation packages moved into that one repository).
 
 ## [0.0.23] - 2026-12-19
 
@@ -59,7 +64,6 @@
 - **Sign in and out through the platform's identity provider (ADR-0016 stage 6).** `GET /api/v1/me` now says `via` (`access` or `oidc`). When it is `oidc` the "Sign out" control is a button that posts to the console's own `/auth/logout` (with the CSRF header) and follows the provider's logout address in the answer (only an `https` address or a same-site path is followed; a failure says so and goes nowhere). A 401 from a service that signs people in itself names where a sign-in starts (`signIn`, accepted only as a same-site `/auth/` path); "Sign in again" then opens it instead of reloading the page. Behind Cloudflare Access nothing changes: the gateway's sign-out link and the reload stay.
 
 ## [0.0.13] - 2026-11-27
-
 
 - Documentation pass (workspace documentation standard): every file has a header and line-level comments, every declaration a doc comment; `CONTRIBUTING.md` is new. The files synced from `@meddleware/frontend-config` now carry that package's commented templates (`npx mw-sync --write`). The npm-publish workflow's "not configured" warning had a garbled word and now reads "npm publishing is not configured". `public/robots.txt` gains comments. The built bundle is unchanged apart from one header comment in `index.html` and the comments in `robots.txt`.
 - CI: `HOME=/root` is set on the browser-test command only, not the whole job, so the runner no longer warns that it cannot read
