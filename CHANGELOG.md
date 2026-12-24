@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.0.26] - 2026-12-24
 
 - Sign-in wording: a page load that was never signed in (the first visit after signing out, with the consoles in `ADMIN_AUTH=oidc`) now says "You are not signed in." with one "Sign in" button and shows no section, instead of "Your session has expired" and a section error (workspace FU-0334). A session that ends while the person works keeps the expired banner and its drafts sentence.
 - Roadmap items have a position in their phase ("Position in the phase" in the item form, shown in the items table): the public roadmap lists a phase's items by it (workspace FU-0366). Needs content-hub-service with schema 3, which accepts the field; an older service refuses it, so release this after the service.
