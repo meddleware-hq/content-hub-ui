@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Sign-in wording: a page load that was never signed in (the first visit after signing out, with the consoles in `ADMIN_AUTH=oidc`) now says "You are not signed in." with one "Sign in" button and shows no section, instead of "Your session has expired" and a section error (workspace FU-0334). A session that ends while the person works keeps the expired banner and its drafts sentence.
 - Roadmap items have a position in their phase ("Position in the phase" in the item form, shown in the items table): the public roadmap lists a phase's items by it (workspace FU-0366). Needs content-hub-service with schema 3, which accepts the field; an older service refuses it, so release this after the service.
 - CI: the green-CI read is pinned to the web-foundation commit that refuses a tag on a commit that is not on main, even when the CI fallback would pass (workspace FU-0361).
 - Dependencies: an override gives postcss-html (stylelint's HTML/Vue syntax, development only) htmlparser2 ^12, so domutils is 4.1.2 and the high advisories of 2026-12-24 no longer fail the audit.

@@ -41,12 +41,16 @@ describe('the shell', () => {
     expect(button(h.w, 'Save draft').attributes('disabled')).toBeDefined()
   })
 
-  // Treats the sign-in page served in place of JSON as the session ending.
-  it('treats the sign-in page served in place of JSON as the session ending', async () => {
+  // A page that was never signed in (here the gateway's sign-in page served in place of JSON) offers a sign-in, not an "expired" error, and shows no section.
+  it('offers a sign-in, not an expired session, when the page was never signed in', async () => {
     const api = new FakeApi()
     api.expire()
     h = await mountConsole(api)
-    expect(panelText(h)).toContain('Your session has expired')
+    expect(h.w.text()).toContain('You are not signed in.')
+    expect(h.w.text()).not.toContain('expired')
+    expect(h.w.findAll('[role="tab"]')).toHaveLength(0)
+    await click(h.w, 'Sign in')
+    expect(h.reload).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -98,6 +102,22 @@ describe('signing in and out through the platform\'s identity provider', () => {
       await click(h.w, 'Sign out')
       expect(h.navigate, unsafe).not.toHaveBeenCalled()
     }
+  })
+
+  // The first visit after signing out (FU-0334): the service answers 401 with where a sign-in starts; the console says "not signed in" and its one button opens that sign-in.
+  it('opens the sign-in the service names on the first visit after signing out', async () => {
+    const api = new FakeApi()
+    api.signInHint = '/auth/login'
+    api.expire()
+    const navigate = vi.fn()
+    const w = mount(ContentHubView, { props: { fetch: api.fetch as typeof fetch, navigate }, attachTo: document.body })
+    await settle()
+    expect(w.text()).toContain('You are not signed in.')
+    expect(w.text()).not.toContain('expired')
+    expect(w.text()).not.toContain('Checking who you are')
+    await click(w, 'Sign in')
+    expect(navigate).toHaveBeenCalledWith('/auth/login')
+    w.unmount()
   })
 
   // When the service names where a sign-in starts, "Sign in again" opens it (the default action, so no reload is injected here).

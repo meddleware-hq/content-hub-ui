@@ -83,34 +83,37 @@ const zoneOptions = computed<Array<readonly [string, string]>>(() => {
     <!-- A failed sign-out, in words. -->
     <UiNotice v-if="c.signOutError.value" type="error" :message="c.signOutError.value" />
 
-    <!-- Who is signed in, with sign-out and the time-zone choice. -->
-    <div class="who">
-      <!-- The signed-in name, a placeholder while it is read, and the sign-out link when the path is safe. -->
-      <p class="who-name">
-        <template v-if="c.me.value">Signed in as <strong>{{ c.me.value.display_name }}</strong></template>
-        <template v-else>Checking who you are…</template>
-        <!-- Signed in through the platform's identity provider: signing out ends this session and the provider's, through the console. -->
-        <template v-if="c.me.value?.via === 'oidc'"> · <button type="button" class="sign-out" @click="c.signOut()">Sign out</button></template>
-        <!-- Otherwise the access gateway signs out, through its own path. -->
-        <template v-else-if="safePath(accessSignOut)"> · <a :href="safePath(accessSignOut)">Sign out</a></template>
-      </p>
-      <!-- The zone times are shown and edited in; the choice is remembered on this device. -->
-      <UiSelectField id="console-zone" :model-value="c.zone.value" label="Show times in" :options="zoneOptions" @update:model-value="c.setZone($event)" />
-    </div>
+    <!-- Not signed in on this page load: nothing but the banner's sign-in, so no section reports the missing session as an error of its own. -->
+    <template v-if="!c.signedOut.value">
+      <!-- Who is signed in, with sign-out and the time-zone choice. -->
+      <div class="who">
+        <!-- The signed-in name, a placeholder while it is read, and the sign-out link when the path is safe. -->
+        <p class="who-name">
+          <template v-if="c.me.value">Signed in as <strong>{{ c.me.value.display_name }}</strong></template>
+          <template v-else>Checking who you are…</template>
+          <!-- Signed in through the platform's identity provider: signing out ends this session and the provider's, through the console. -->
+          <template v-if="c.me.value?.via === 'oidc'"> · <button type="button" class="sign-out" @click="c.signOut()">Sign out</button></template>
+          <!-- Otherwise the access gateway signs out, through its own path. -->
+          <template v-else-if="safePath(accessSignOut)"> · <a :href="safePath(accessSignOut)">Sign out</a></template>
+        </p>
+        <!-- The zone times are shown and edited in; the choice is remembered on this device. -->
+        <UiSelectField id="console-zone" :model-value="c.zone.value" label="Show times in" :options="zoneOptions" @update:model-value="c.setZone($event)" />
+      </div>
 
-    <!-- The section tabs. -->
-    <AppTabNav v-model="activeTab" :tabs="TABS" id-prefix="content-hub" variant="raised" aria-label="Content hub sections" />
-    <!-- The open section's panel. -->
-    <UiTabPanel id-prefix="content-hub" :tab="activeTab" class="content-hub-panel">
-      <!-- The section's name. -->
-      <h2 class="section-title">{{ active.label }}</h2>
-      <!-- One sentence about what the section is for. -->
-      <p class="section-summary">{{ active.summary }}</p>
-      <!-- The open section's view (it may ask to switch tab); the composer keeps its state when the person changes tab, so a half-written post is not lost. -->
-      <KeepAlive include="ComposerView">
-          <component :is="VIEWS[activeTab]" :key="activeTab" @navigate="activeTab = $event" />
-      </KeepAlive>
-    </UiTabPanel>
+      <!-- The section tabs. -->
+      <AppTabNav v-model="activeTab" :tabs="TABS" id-prefix="content-hub" variant="raised" aria-label="Content hub sections" />
+      <!-- The open section's panel. -->
+      <UiTabPanel id-prefix="content-hub" :tab="activeTab" class="content-hub-panel">
+        <!-- The section's name. -->
+        <h2 class="section-title">{{ active.label }}</h2>
+        <!-- One sentence about what the section is for. -->
+        <p class="section-summary">{{ active.summary }}</p>
+        <!-- The open section's view (it may ask to switch tab); the composer keeps its state when the person changes tab, so a half-written post is not lost. -->
+        <KeepAlive include="ComposerView">
+            <component :is="VIEWS[activeTab]" :key="activeTab" @navigate="activeTab = $event" />
+        </KeepAlive>
+      </UiTabPanel>
+    </template>
   </div>
 </template>
 

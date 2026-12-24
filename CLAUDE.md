@@ -13,6 +13,8 @@ The content hub's admin console. See [README.md](README.md) and the service's
   expired: keep unsaved drafts locally (non-secret, tamper-tolerant) and reload at top level. When the service signs people in itself
   (`ADMIN_AUTH` `oidc` or `both`) the 401 may carry a same-site `/auth/` path to sign in at (`http.ts` accepts nothing else), and
   `me.via === 'oidc'` shows a "Sign out" button that posts `/auth/logout` and follows only an https address or a same-site path.
+  A page load that was never signed in (the first visit after signing out) is not "expired": the console shows only "You are not signed in." and a
+  "Sign in" button, and no section (`signedOut` in `console.ts`, workspace FU-0334).
 - **CSRF.** Every state-changing request sends the client's `CSRF_HEADER`.
 - **Untrusted text is text.** Post bodies, titles and platform responses are rendered as text or through a sanitising
   renderer, never with `v-html` on an untrusted string.

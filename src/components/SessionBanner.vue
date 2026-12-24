@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// The banner shown when the session has ended: what happened, that composer drafts stay on this device, and a button to sign in again.
-// Related: console.ts (the `expired` flag and `reload`), ContentHubView.vue (shows it first).
+// The banner shown when a request finds no session. Two cases, because they need different words: a session that ended while the person worked (composer drafts stay on this
+// device, sign in again), and a page load that was never signed in, such as the first visit after signing out, where "expired" would be wrong (FU-0334).
+// Related: console.ts (the `expired` flag, `signedOut` and `reload`), ContentHubView.vue (shows it first).
 // The shared notice and button.
 import { UiButton, UiNotice } from '@meddleware/ui'
 // The console context, which says whether the session ended.
@@ -11,11 +12,18 @@ const c = useConsole()
 </script>
 
 <template>
-  <UiNotice v-if="c.expired.value" type="error" class="session-banner">
+  <!-- Never signed in on this page: an ordinary sign-in, not an error. -->
+  <UiNotice v-if="c.signedOut.value" type="info" class="session-banner">
+    <strong>You are not signed in.</strong>
+    Sign in to use the content hub.
+    <!-- Opens the sign-in the service named, else reloads the top window so the access gateway asks. -->
+    <UiButton variant="primary" @click="c.reload()">Sign in</UiButton>
+  </UiNotice>
+  <UiNotice v-else-if="c.expired.value" type="error" class="session-banner">
     <!-- What happened, then what is safe and what to do next. -->
     <strong>Your session has expired.</strong>
     Nothing you were doing is lost: composer drafts stay on this device. Sign in again to continue.
-    <!-- Reloads the top window so the access gateway signs the person in again. -->
+    <!-- Opens the sign-in the service named, else reloads the top window so the access gateway signs the person in again. -->
     <UiButton variant="primary" @click="c.reload()">Sign in again</UiButton>
   </UiNotice>
 </template>

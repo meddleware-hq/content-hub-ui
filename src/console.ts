@@ -3,7 +3,7 @@
 // reads it with `useConsole()`.
 
 // Vue's reactivity and dependency injection: the console is provided once and every section injects it.
-import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
+import { computed, inject, provide, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 // The HTTP wrapper and its type.
 import { createHttp, type Http } from './api/http.js'
 import { clearDraft } from './lib/drafts.js'
@@ -36,6 +36,8 @@ export interface ConsoleContext {
   me: Ref<Me | null>
   /** True once any request found the session ended. */
   expired: Ref<boolean>
+  /** True when a request found no session before this page load ever learnt who is signed in: a sign-in to start, not a session that ended (the console shows only the sign-in then). */
+  signedOut: ComputedRef<boolean>
   /** Where a new sign-in starts (an /auth/ path), once a request has learnt it from the service. */
   signInPath: Ref<string | null>
   /** End the session of an `oidc` sign-in and send the browser to the provider's logout; `signOutError` says why it did not work. */
@@ -146,6 +148,8 @@ export function createConsole(opts: ConsoleOptions = {}): ConsoleContext {
     http,
     me,
     expired,
+    // No session, and none seen on this page load: `me` is set only by a successful identity read, so a session that ends later keeps the "expired" wording.
+    signedOut: computed(() => expired.value && me.value === null),
     zone,
     // Change the display zone and remember the choice.
     setZone(tz) {

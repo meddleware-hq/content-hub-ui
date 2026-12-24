@@ -3,8 +3,8 @@
 import { expect, type Page } from '@playwright/test'
 import { FakeApi } from '../tests/support/fake-api.js'
 
-/** Wire a page to a fake API; refuse anything that leaves localhost; collect page errors and CSP violations. */
-export async function open(page: Page, api = new FakeApi(), requested: 'html' | 'redirect' = 'redirect') {
+/** Wire a page to a fake API; refuse anything that leaves localhost; collect page errors and CSP violations. `signedIn: false` opens a page that has no session from the start. */
+export async function open(page: Page, api = new FakeApi(), requested: 'html' | 'redirect' = 'redirect', signedIn = true) {
   // WebKit's route.fulfill cannot answer with a redirect status, so there an ended session is the sign-in page served in place of the JSON
   // (the console treats both as the session ending; the redirect form is the one Chromium and Firefox exercise).
   const mode = page.context().browser()?.browserType().name() === 'webkit' ? 'html' : requested
@@ -26,7 +26,8 @@ export async function open(page: Page, api = new FakeApi(), requested: 'html' | 
     return route.fulfill({ status: r.status, contentType: 'application/json', body: r.status === 204 ? '' : JSON.stringify(r.json ?? null) })
   })
   await page.goto('/')
-  await expect(page.getByText('Signed in as op@example.org')).toBeVisible()
+  // A page opened without a session has no one to wait for; the caller checks what it shows instead.
+  if (signedIn) await expect(page.getByText('Signed in as op@example.org')).toBeVisible()
   return { api, problems }
 }
 

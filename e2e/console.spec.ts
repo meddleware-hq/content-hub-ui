@@ -2,6 +2,7 @@
 // the real browser's fetch semantics (a redirect to the sign-in page is an opaque redirect), a reload with the
 // session back, drafts surviving it, the production CSP, and the whole flows end to end.
 import { expect, test } from '@playwright/test'
+import { FakeApi } from '../tests/support/fake-api.js'
 import { open, tab } from './open.js'
 
 const LONG = 'word '.repeat(80) // 400 characters
@@ -13,6 +14,20 @@ test('every section opens without a page error, under the production CSP', async
     await tab(page, name).click()
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
+  expect(problems).toEqual([])
+})
+
+// The first visit after signing out (FU-0334): the gateway let the person through, but the console has no session of its own yet. It says "not signed in", not "expired",
+// shows no section, and its one button opens the sign-in the service named.
+test('the first visit after signing out offers a sign-in, not an expired session', async ({ page }) => {
+  const api = new FakeApi()
+  api.signInHint = '/auth/login'
+  api.expire()
+  const { problems } = await open(page, api, 'html', false)
+  await expect(page.getByText('You are not signed in.')).toBeVisible()
+  await expect(page.getByText('expired', { exact: false })).toHaveCount(0)
+  await expect(page.getByRole('tab')).toHaveCount(0)
+  await Promise.all([page.waitForURL('**/auth/login'), page.getByRole('button', { name: 'Sign in', exact: true }).click()])
   expect(problems).toEqual([])
 })
 
