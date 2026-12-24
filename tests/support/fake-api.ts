@@ -136,7 +136,7 @@ export class FakeApi {
       ({ id, key: `phase-${id}`, public_id: `ph-${id}`, sort_order: id, internal_name: `Phase ${id} internal`, internal_description: 'secret plan', public_name: `Phase ${id}`, public_description: 'public text', window_start: null, window_end: null, visible_human: true, visible_bot: false, ...over }) as Phase
     this.phases = [ph(1, {}), ph(2, { visible_human: false })]
     const it = (id: number, phase: number, over: Record<string, unknown>) =>
-      ({ id, phase_id: phase, key: `item-${id}`, public_id: `it-${id}`, item_type: 'content', internal_title: `Item ${id} internal`, internal_description: 'internal only', public_title: `Item ${id}`, public_description: 'public words', visible_human: true, visible_bot: false, status: 'planned', planned_at: null, due_at: null, public_due_at: null, updated_at: NOW, ...over }) as Item
+      ({ id, phase_id: phase, key: `item-${id}`, public_id: `it-${id}`, item_type: 'content', internal_title: `Item ${id} internal`, internal_description: 'internal only', public_title: `Item ${id}`, public_description: 'public words', visible_human: true, visible_bot: false, status: 'planned', planned_at: null, due_at: null, public_due_at: null, sort_order: id, updated_at: NOW, ...over }) as Item
     this.items = [it(1, 1, {}), it(2, 1, { status: 'in_progress' }), it(3, 2, { public_title: null, public_description: null, visible_human: false })]
     const tk = (id: number, over: Record<string, unknown>) =>
       ({ id, roadmap_item_id: 1, key: `task-${id}`, task_type: 'SOCIAL_POST', title: `Task ${id}`, description: '', status: 'planned', blocked_reason: null, scheduled_at: null, completed_at: null, review_interval_days: null, next_review_at: null, assignee_subject: null, entity_gated: false, updated_at: NOW, ...over }) as Task
@@ -273,7 +273,7 @@ export class FakeApi {
     }
     if (method === 'POST' && path === '/items') {
       if ((b.visible_human || b.visible_bot) && !b.public_title) return err(422, 'invalid', 'a visible item needs public wording')
-      const i = { id: this.id(), public_id: 'it-new', updated_at: NOW, planned_at: null, due_at: null, public_due_at: null, ...b } as Item
+      const i = { id: this.id(), public_id: 'it-new', updated_at: NOW, planned_at: null, due_at: null, public_due_at: null, sort_order: 0, ...b } as Item
       this.items.push(i)
       return ok(i, 201)
     }
@@ -453,6 +453,7 @@ export class FakeApi {
         id: p.public_id, name: p.public_name, description: p.public_description, window_start: p.window_start, window_end: p.window_end,
         items: this.items
           .filter((i) => i.phase_id === p.id && (human ? i.visible_human : i.visible_bot))
+          .sort((a, c) => a.sort_order - c.sort_order || a.updated_at.localeCompare(c.updated_at) || a.public_id.localeCompare(c.public_id))
           .map((i) => ({ id: i.public_id, title: i.public_title ?? '', description: i.public_description ?? '', status: i.status, due_at: i.public_due_at, updated_at: i.updated_at })),
       }))
     return { schema_version: 1, updated_at: NOW, phases }

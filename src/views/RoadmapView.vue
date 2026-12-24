@@ -220,8 +220,8 @@ async function save() {
           </template>
           <!-- One row per item. -->
           <tr v-for="i in items.items.value" :key="i.id">
-            <!-- The internal title, with its phase and type beneath. -->
-            <th scope="row">{{ i.internal_title }}<span class="muted sub">{{ phaseName(i.phase_id) }} · {{ humanize(i.item_type) }}</span></th>
+            <!-- The internal title, with its phase, position and type beneath. -->
+            <th scope="row">{{ i.internal_title }}<span class="muted sub">{{ phaseName(i.phase_id) }} · position {{ i.sort_order }} · {{ humanize(i.item_type) }}</span></th>
             <!-- The public title, or a dash when there is none. -->
             <td>{{ i.public_title ?? '—' }}</td>
             <!-- Who may see it. -->

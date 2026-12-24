@@ -224,11 +224,12 @@ describe('roadmap forms', () => {
   })
 
   it('sends an empty public title or description as null, never as an empty string', () => {
-    const item = { id: 1, phase_id: 4, key: 'i1', item_type: 'other', internal_title: 'T', internal_description: '', public_title: null, public_description: null, visible_human: false, visible_bot: false, status: 'planned', planned_at: null, due_at: null, public_due_at: null } as never
+    const item = { id: 1, phase_id: 4, key: 'i1', item_type: 'other', internal_title: 'T', internal_description: '', public_title: null, public_description: null, visible_human: false, visible_bot: false, status: 'planned', planned_at: null, due_at: null, public_due_at: null, sort_order: 2 } as never
     const f = itemFields(item)
-    expect(f).toMatchObject({ phase_id: '4', public_title: '', public_description: '' })
-    expect(itemBody(f)).toMatchObject({ phase_id: 4, public_title: null, public_description: null })
+    expect(f).toMatchObject({ phase_id: '4', sort_order: '2', public_title: '', public_description: '' })
+    expect(itemBody(f)).toMatchObject({ phase_id: 4, sort_order: 2, public_title: null, public_description: null })
+    expect(itemBody({ ...f, sort_order: '7' }).sort_order).toBe(7)
     expect(itemBody({ ...f, public_title: ' A title ' }).public_title).toBe('A title')
-    expect(newItem('7')).toMatchObject({ phase_id: '7', status: 'planned', item_type: 'other' })
+    expect(newItem('7')).toMatchObject({ phase_id: '7', sort_order: '0', status: 'planned', item_type: 'other' })
   })
 })

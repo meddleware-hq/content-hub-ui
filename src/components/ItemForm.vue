@@ -29,6 +29,8 @@ const STATUS_OPTIONS = ITEM_STATUS_VALUES.map((s) => [s, humanize(s)] as const)
   <UiSelectField id="if-phase" v-model="form.phase_id" label="Phase" :options="phaseOptions" />
   <!-- The stable key. -->
   <UiTextField id="if-key" v-model="form.key" label="Key" hint="Lower-case letters, digits and hyphens." />
+  <!-- The position in the phase, which orders the public roadmap. -->
+  <UiTextField id="if-order" v-model="form.sort_order" label="Position in the phase" inputmode="numeric" hint="Lower numbers come first on the public roadmap; items with the same position are listed by when they last changed." />
   <!-- What kind of item it is. -->
   <UiSelectField id="if-type" v-model="form.item_type" label="Type" :options="TYPE_OPTIONS" />
   <!-- Where it stands. -->

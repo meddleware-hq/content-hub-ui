@@ -68,6 +68,8 @@ export interface Item {
   due_at: string | null
   /** The due date the public sees, which may differ from the internal one. */
   public_due_at: string | null
+  /** Its position in the phase: the public roadmap lists a phase's items by it, then by when they last changed (service schema 3). */
+  sort_order: number
   updated_at: string
 }
 
