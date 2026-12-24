@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Dependencies: an override gives postcss-html (stylelint's HTML/Vue syntax, development only) htmlparser2 ^12, so domutils is 4.1.2 and the high advisories of 2026-12-24 no longer fail the audit.
+
 ## [0.0.25] - 2026-12-20
 
 ### Fixed
