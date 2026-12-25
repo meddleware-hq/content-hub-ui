@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.0.27] - 2026-12-25
 
 - Tests: the error-wording fixture names OpenFGA as the unavailable dependency instead of Keto, which went with the platform's Ory stack (workspace FU-0381).
 
