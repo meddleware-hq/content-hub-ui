@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Tests: the error-wording fixture names OpenFGA as the unavailable dependency instead of Keto, which went with the platform's Ory stack (workspace FU-0381).
+
 ## [0.0.26] - 2026-12-24
 
 - Sign-in wording: a page load that was never signed in (the first visit after signing out, with the consoles in `ADMIN_AUTH=oidc`) now says "You are not signed in." with one "Sign in" button and shows no section, instead of "Your session has expired" and a section error (workspace FU-0334). A session that ends while the person works keeps the expired banner and its drafts sentence.
